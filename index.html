@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>소문의 낙원 제안서 · WE-AR</title>
+<meta property="og:title" content="소문의 낙원 제안서 · WE-AR">
+<meta property="og:description" content="콘서트의 여운을 걸어 다니는 온라인 낙원 — 기획 의도와 설계">
+<meta property="og:image" content="s/01.jpg">
+<style>
+  :root { --bg: #111114; --bar: rgba(24, 24, 28, 0.92); --line: #2c2c33; --text: #e6e6ea; --mute: #8a8a94; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 20px 16px 96px; }
+  .slide { position: relative; width: min(100%, 1600px); aspect-ratio: 16 / 9; background: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); }
+  .slide img { display: block; width: 100%; height: 100%; }
+  .hit { position: absolute; display: block; border-radius: 4px; }
+  .hit:focus-visible { outline: 3px solid #3200FF; }
+  .nav { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--bar); backdrop-filter: blur(8px); font-size: 14px; font-weight: 600; color: var(--mute); z-index: 10; }
+  .nav button { width: 38px; height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font-size: 20px; cursor: pointer; }
+  .nav button:hover:not(:disabled) { background: #26262c; }
+  .nav button:disabled { color: #4a4a52; cursor: default; }
+  .count { min-width: 76px; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
+  .count b { color: #fff; }
+</style>
+</head>
+<body>
+<main class="deck" id="deck"></main>
+<nav class="nav" aria-label="페이지 넘기기">
+  <button type="button" id="prev" aria-label="이전 페이지">‹</button>
+  <span class="count" id="count" aria-live="polite"><b>01</b> / 17</span>
+  <button type="button" id="next" aria-label="다음 페이지">›</button>
+</nav>
+<script>
+(function () {
+  var N = 17, deck = document.getElementById('deck');
+  var ALT = ['표지: 소문의 낙원', '1-1 콘서트 이후의 팬 경험', '1-2 기획 목표와 타깃', '컨셉: 어른들을 위한 동화책', '2-1 동화책 표지와 첫 장', '2-2 세계관 구현 방식', '2-3 사용자 경험 흐름', '3-1 마을 설계', '3-2 의상실', '3-3 식당', '3-4 낙원 주민센터', '3-5 낙원의 광장', '3-6 영감의 사우나', '3-7 공연장', '4-1 재방문·확산 구조', '4-2 제작 프로세스', '위에이알 연락처'];
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  for (var i = 1; i <= N; i++) {
+    var d = document.createElement('section'); d.className = 'slide'; d.id = 'p' + i;
+    var img = document.createElement('img'); img.src = 's/' + pad(i) + '.jpg'; img.alt = ALT[i - 1]; img.loading = i <= 2 ? 'eager' : 'lazy'; img.width = 1920; img.height = 1080;
+    d.appendChild(img);
+    if (i === 16) {
+      var a = document.createElement('a'); a.className = 'hit'; a.href = 'https://d27d3od0chq6ss.cloudfront.net/'; a.target = '_blank'; a.rel = 'noopener';
+      a.setAttribute('aria-label', '소문의 낙원 사이트 열기');
+      a.style.cssText = 'left:42.6%;top:85.2%;width:20%;height:4%';
+      d.appendChild(a);
+    }
+    deck.appendChild(d);
+  }
+  var slides = deck.children, cur = 0, count = document.getElementById('count'), prev = document.getElementById('prev'), next = document.getElementById('next');
+  function paint() { count.innerHTML = '<b>' + pad(cur + 1) + '</b> / ' + N; prev.disabled = cur === 0; next.disabled = cur === N - 1; }
+  function go(i) { cur = Math.max(0, Math.min(N - 1, i)); paint(); slides[cur].scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function locate() { var mid = innerHeight / 2, best = 0, bd = Infinity; for (var i = 0; i < N; i++) { var r = slides[i].getBoundingClientRect(), dd = Math.abs(r.top + r.height / 2 - mid); if (dd < bd) { bd = dd; best = i; } } if (best !== cur) { cur = best; paint(); } }
+  prev.onclick = function () { go(cur - 1); }; next.onclick = function () { go(cur + 1); };
+  var t; addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(locate, 80); }, { passive: true });
+  addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) { e.preventDefault(); go(cur - 1); }
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
